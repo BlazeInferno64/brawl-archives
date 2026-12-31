@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Brawl Archives | A Free & Open-Source Brawl Stars Archive By BlazeInferno64</title>
+  <link rel="icon" type="image/png" href="/public/archive.png">
+  <link rel="apple-touch-icon" href="/public/archive.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface-dim: #0b0a0f;
+      --surface: #131218;
+      --surface-container-low: #19171f;
+      --surface-container: #1e1c25;
+      --surface-container-high: #26232e;
+      --on-surface: #e7e1ec;
+      --on-surface-variant: #a8a2b3;
+      --outline: rgba(231, 225, 236, 0.14);
+      --outline-variant: rgba(231, 225, 236, 0.08);
+      --primary: #b7c3ff;
+      --on-primary-container: #dee1ff;
+      --primary-container: #2e3480;
+      font-family: "Google Sans", "Google Sans Text", "Roboto", "Segoe UI", Arial, sans-serif;
+      color: var(--on-surface);
+      background: var(--surface-dim);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    button,
+    button *,
+    .material-symbols-rounded {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--surface-dim);
+    }
+
+    body.is-loading {
+      overflow: hidden;
+    }
+
+    .page-loader {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 42%, rgba(99, 102, 241, 0.16), transparent 48%), var(--surface-dim);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 360ms ease, visibility 0s linear 360ms;
+    }
+
+    .page-loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .loader-mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+    }
+
+    .loader-logo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .loader-mark::before {
+      position: absolute;
+      inset: -8px;
+      border: 2px solid transparent;
+      border-top-color: var(--primary);
+      border-right-color: rgba(125, 219, 236, 0.35);
+      border-radius: 50%;
+      content: "";
+      animation: loader-spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    .loader-mark .material-symbols-rounded {
+      font-size: 36px;
+    }
+
+    .loader-title {
+      margin: 4px 0 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .loader-caption {
+      margin: -10px 0 0;
+      color: var(--on-surface-variant);
+      font-size: 14px;
+    }
+
+    .loader-progress {
+      width: 148px;
+      height: 3px;
+      margin-top: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--surface-container-high);
+    }
+
+    .loader-progress-bar {
+      width: 40%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #7ddbec);
+      animation: loader-progress 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes loader-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes loader-progress {
+      from {
+        transform: translateX(-110%);
+      }
+
+      to {
+        transform: translateX(360%);
+      }
+    }
+
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--outline-variant);
+      background: rgba(20, 18, 26, 0.92);
+      backdrop-filter: saturate(160%) blur(10px);
+    }
+
+    .topbar-inner,
+    main {
+      width: min(100% - 48px, 1080px);
+      margin: 0 auto;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .audio-toggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .audio-toggle:hover,
+    .audio-toggle[aria-pressed="true"] {
+      border-color: var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--primary);
+    }
+
+    .audio-toggle:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .audio-toggle .material-symbols-rounded {
+      font-size: 23px;
+    }
+
+    .audio-toggle.is-changing .material-symbols-rounded {
+      animation: audio-icon-pop 260ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @keyframes audio-icon-pop {
+      0% {
+        opacity: 0.5;
+        transform: scale(0.72) rotate(-10deg);
+      }
+
+      65% {
+        opacity: 1;
+        transform: scale(1.12) rotate(4deg);
+      }
+
+      100% {
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    .menu-toggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-toggle:hover,
+    .menu-toggle[aria-expanded="true"] {
+      border-color: var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .menu-toggle .material-symbols-rounded {
+      font-size: 24px;
+    }
+
+    .menu-panel {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 240px;
+      padding: 8px;
+      border: 1px solid var(--outline);
+      border-radius: 16px;
+      background: var(--surface-container-high);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.96);
+      transform-origin: top right;
+      transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+        transform 320ms cubic-bezier(0.2, 0, 0, 1),
+        visibility 0s linear 220ms;
+    }
+
+    .menu-panel.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+        transform 320ms cubic-bezier(0.2, 0, 0, 1),
+        visibility 0s;
+    }
+
+    .menu-link {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      padding: 0 12px;
+      border-radius: 10px;
+      color: var(--on-surface);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-link:hover {
+      background: var(--surface-container-highest);
+    }
+
+    .menu-install-button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-install-button[hidden] {
+      display: none;
+    }
+
+    .menu-install-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .menu-link .material-symbols-rounded {
+      color: var(--on-surface-variant);
+      font-size: 20px;
+    }
+
+    .audio-toggle:focus-visible,
+    .menu-toggle:focus-visible,
+    .menu-link:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    main {
+      padding-top: clamp(56px, 10vw, 104px);
+      padding-bottom: 72px;
+    }
+
+    .intro {
+      max-width: 640px;
+      margin-bottom: 48px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 7vw, 62px);
+      font-weight: 600;
+      letter-spacing: -2.6px;
+      line-height: 1.08;
+    }
+
+    .intro-copy {
+      max-width: 520px;
+      margin: 18px 0 0;
+      color: var(--on-surface-variant);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .scroll-more-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 22px;
+      padding: 0 16px;
+      border: 1px solid var(--outline-variant);
+      border-radius: 999px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scroll-more-button:hover {
+      background: var(--surface-container-high);
+    }
+
+    .scroll-more-button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .scroll-more-button .material-symbols-rounded {
+      font-size: 20px;
+      animation: scroll-prompt-bob 1.5s ease-in-out infinite;
+    }
+
+    .scroll-more-button.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition-delay: 0s;
+    }
+
+    @keyframes scroll-prompt-bob {
+      0%,
+      100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .count {
+      color: var(--on-surface-variant);
+      font-size: 14px;
+    }
+
+    .archive-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 0.86fr);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+      border-radius: 22px;
+      background: var(--surface-container-low);
+    }
+
+    .card-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(26px, 5vw, 48px);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag .material-symbols-rounded {
+      font-size: 16px;
+    }
+
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+
+    .card-description {
+      max-width: 390px;
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .archive-link {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      overflow: hidden;
+      position: relative;
+      margin-top: 28px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: filter 140ms ease, box-shadow 140ms ease;
+      animation: archive-pulse-ring 2.2s ease-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .archive-link:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .archive-link .material-symbols-rounded {
+      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .archive-link:hover .material-symbols-rounded,
+    .archive-link:focus-visible .material-symbols-rounded {
+      transform: translateX(4px);
+    }
+
+    .archive-link:hover,
+    .archive-link:focus-visible,
+    .archive-link:active {
+      animation-play-state: paused;
+    }
+
+    @keyframes archive-pulse-ring {
+      0% {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(99, 102, 241, 0.28), 0 0 0 0 rgba(99, 102, 241, 0.55);
+      }
+
+      70% {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(99, 102, 241, 0.28), 0 0 0 16px rgba(99, 102, 241, 0);
+      }
+
+      100% {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(99, 102, 241, 0.28), 0 0 0 0 rgba(99, 102, 241, 0);
+      }
+    }
+
+    .archive-link:focus-visible,
+    .brand:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 4px;
+    }
+
+    .preview {
+      min-height: 280px;
+      background: var(--surface-container);
+    }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+    }
+
+    /* Material 3 refinements */
+    body { display: flex; flex-direction: column; min-height: 100dvh; background: radial-gradient(900px 480px at 80% 0, rgba(99, 102, 241, 0.14), transparent 70%), var(--surface-dim); }
+    .topbar { position: sticky; top: 0; z-index: 10; flex-shrink: 0; }
+    main { position: relative; z-index: 1; flex: 1 0 auto; }
+    .footer { position: relative; z-index: 1; }
+
+    .starfield {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .starfield::before,
+    .starfield::after {
+      position: absolute;
+      inset: -360px;
+      background-repeat: repeat;
+      content: "";
+      pointer-events: none;
+    }
+
+    .starfield::before {
+      background-image:
+        radial-gradient(1.5px 1.5px at 26px 38px, rgba(231, 225, 236, 0.9) 99%, transparent 100%),
+        radial-gradient(2px 2px at 92px 146px, rgba(183, 195, 255, 0.85) 99%, transparent 100%),
+        radial-gradient(1px 1px at 187px 51px, rgba(125, 219, 236, 0.8) 99%, transparent 100%),
+        radial-gradient(1px 1px at 213px 201px, rgba(231, 225, 236, 0.75) 99%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 43px 211px, rgba(183, 195, 255, 0.8) 99%, transparent 100%),
+        radial-gradient(1px 1px at 147px 110px, rgba(231, 225, 236, 0.75) 99%, transparent 100%);
+      background-size: 240px 240px;
+      animation: star-drift-near 24s linear infinite;
+    }
+
+    .starfield::after {
+      background-image:
+        radial-gradient(2px 2px at 22px 90px, rgba(183, 195, 255, 0.9) 99%, transparent 100%),
+        radial-gradient(1px 1px at 122px 25px, rgba(231, 225, 236, 0.75) 99%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 220px 196px, rgba(125, 219, 236, 0.8) 99%, transparent 100%),
+        radial-gradient(1px 1px at 288px 80px, rgba(231, 225, 236, 0.75) 99%, transparent 100%),
+        radial-gradient(1px 1px at 75px 270px, rgba(183, 195, 255, 0.8) 99%, transparent 100%);
+      background-size: 320px 320px;
+      animation: star-drift-far 36s linear infinite, star-twinkle 2.2s ease-in-out infinite alternate;
+    }
+
+    .space-logo {
+      position: fixed;
+      z-index: 0;
+      top: 35%;
+      left: 73%;
+      width: clamp(200px, 34vw, 460px);
+      opacity: 0.28;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .space-logo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 0 18px rgba(183, 195, 255, 0.45)) drop-shadow(0 0 36px rgba(125, 219, 236, 0.3));
+      transform-style: preserve-3d;
+      animation: space-logo-float 7s ease-in-out infinite;
+    }
+
+    @keyframes star-drift-near {
+      to { transform: translate3d(-240px, -240px, 0); }
+    }
+
+    @keyframes star-drift-far {
+      to { transform: translate3d(320px, 320px, 0); }
+    }
+
+    @keyframes star-twinkle {
+      from { opacity: 0.25; }
+      to { opacity: 0.8; }
+    }
+
+    @keyframes space-logo-float {
+      0%,
+      100% { transform: translate3d(0, 0, 0) rotate(-5deg) rotateY(-9deg) scale(0.97); }
+      50% { transform: translate3d(-12px, -20px, 0) rotate(4deg) rotateY(9deg) scale(1.02); }
+    }
+
+    @media (max-width: 640px) {
+      .space-logo {
+        top: 27%;
+        left: 72%;
+        width: min(190px, 56vw);
+        opacity: 0.15;
+      }
+    }
+
+    #archives-section {
+      scroll-margin-top: 84px;
+    }
+
+    .count { padding: 4px 12px; border: 1px solid var(--outline); border-radius: 8px; font-size: 13px; font-weight: 500; }
+    .section-heading { align-items: center; }
+
+    .archive-card { border-radius: 28px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px 3px rgba(0, 0, 0, 0.2); transition: background-color 200ms ease, box-shadow 200ms ease; }
+    .tag { border-radius: 8px; }
+
+    .archive-link { isolation: isolate; min-height: 52px; padding: 0 26px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+    .archive-link::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity 150ms ease; pointer-events: none; }
+    .archive-link:focus-visible::before { opacity: 0.1; }
+
+    @media (hover: hover) {
+      .archive-card:hover { background: var(--surface-container); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), 0 6px 18px 4px rgba(0, 0, 0, 0.24); }
+      .archive-link:hover::before { opacity: 0.08; }
+    }
+
+    .md-ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.3); pointer-events: none; transform: scale(0); opacity: 1; transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), opacity 300ms linear; }
+
+    .footer { flex-shrink: 0; margin-top: auto; padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--outline-variant); border-radius: 28px 28px 0 0; background: var(--surface-container-low); }
+    .footer-inner { display: flex; gap: 16px; align-items: flex-start; width: min(100% - 48px, 1080px); margin: 0 auto; }
+    .footer-bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(100% - 48px, 1080px); margin: 20px auto 0; padding-top: 16px; border-top: 1px solid var(--outline-variant); text-align: center; }
+    .footer-credit { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--outline-variant); border-radius: 999px; background: linear-gradient(135deg, rgba(183, 195, 255, 0.06), rgba(125, 219, 236, 0.04)); color: var(--on-surface-variant); font-size: 13px; letter-spacing: 0.01em; }
+    .footer-heart { color: #ff7f9f; font-size: 15px; line-height: 1; filter: drop-shadow(0 0 7px rgba(255, 127, 159, 0.35)); }
+    .footer-credit a { color: var(--primary); font-weight: 600; text-decoration: none; transition: color 140ms ease; }
+    .footer-credit a:hover { color: #7ddbec; }
+    .copyright-link { color: var(--on-surface-variant) !important; font-size: 12px; text-decoration: none; transition: color 140ms ease; }
+    .copyright-link:hover { color: var(--primary) !important; }
+    .footer-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-container); color: var(--on-primary-container); font-size: 22px; }
+    .footer p { max-width: 640px; margin: 0; color: var(--on-surface-variant); font-size: 13px; line-height: 1.6; }
+    .footer a { color: var(--primary); text-underline-offset: 3px; }
+    .footer a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+
+    @media (max-width: 640px) {
+      .topbar {
+        height: 64px;
+      }
+
+      .topbar-inner,
+      .footer-inner,
+      main {
+        width: min(100% - 36px, 1080px);
+      }
+
+      .footer-bottom {
+        width: min(100% - 36px, 1080px);
+      }
+
+      .intro {
+        margin-bottom: 36px;
+      }
+
+      h1 {
+        letter-spacing: -1.7px;
+      }
+
+      .intro-copy {
+        font-size: 16px;
+      }
+
+      .archive-card {
+        grid-template-columns: 1fr;
+      }
+
+      .card-content {
+        grid-row: 2;
+      }
+
+      .preview,
+      .preview img {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+      }
+
+      .archive-link {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .loader-mark::before,
+      .loader-progress-bar,
+      .audio-toggle .material-symbols-rounded,
+      .starfield::before,
+      .starfield::after,
+      .space-logo img,
+      .scroll-more-button .material-symbols-rounded {
+        animation: none !important;
+      }
+
+      .archive-link {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="is-loading">
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="space-logo" aria-hidden="true">
+    <img src="/public/Brawl-Stars-Logo.png" alt="">
+  </div>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+    <div class="loader-content">
+      <div class="loader-mark">
+        <img class="loader-logo" src="/public/archive.png" alt="">
+      </div>
+      <p class="loader-title">Brawl Archives</p>
+      <p class="loader-caption">Opening the archives...</p>
+      <div class="loader-progress" aria-hidden="true">
+        <div class="loader-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="background-music" src="/public/brawl-stars-starr-park.mp3" loop preload="none"></audio>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Brawl Archives home">
+        <img src="/public/archive.png" alt="">
+        <span>Brawl Archives</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="audio-toggle ripple-target" type="button" aria-label="Play background music" aria-pressed="false" title="Play background music">
+          <span class="material-symbols-rounded" aria-hidden="true">volume_off</span>
+        </button>
+        <button class="menu-toggle ripple-target" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="external-menu">
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
+      </div>
+      <nav class="menu-panel" id="external-menu" aria-label="Site menu" aria-hidden="true" inert>
+        <button class="menu-link menu-install-button ripple-target" id="install-app" type="button" aria-label="Install Brawl Archives" hidden>
+          <span class="material-symbols-rounded" aria-hidden="true">install_desktop</span>
+          <span>Install Brawl Archives</span>
+        </button>
+        <a class="menu-link ripple-target" href="https://brawl-pinger.netlify.app" target="_blank" rel="noopener noreferrer">
+          <span class="material-symbols-rounded" aria-hidden="true">cell_tower</span>
+          <span>Brawl pinger</span>
+        </a>
+        <a class="menu-link ripple-target" href="https://github.com/blazeinferno64/" target="_blank" rel="noopener noreferrer">
+          <span class="material-symbols-rounded" aria-hidden="true">code</span>
+          <span>BlazeInferno64</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">The collection</p>
+      <h1 id="page-title">Brawl Stars, remembered.</h1>
+      <p class="intro-copy">A home for playable snapshots from Brawl Stars history. Pick an archive and jump back in.</p>
+      <button class="scroll-more-button ripple-target" id="scroll-more" type="button" aria-controls="archives-section">
+        <span>Scroll down to see more</span>
+        <span class="material-symbols-rounded" aria-hidden="true">keyboard_double_arrow_down</span>
+      </button>
+    </section>
+
+    <section id="archives-section" aria-labelledby="archives-title">
+      <div class="section-heading">
+        <h2 id="archives-title">Available archives</h2>
+        <span class="count">2 archives</span>
+      </div>
+
+      <article class="archive-card">
+        <div class="card-content">
+          <span class="tag"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>Game archive</span>
+          <h3>Project Laser</h3>
+          <p class="card-description">Explore the archived Project Laser build, featuring three classic game modes.</p>
+          <a class="archive-link ripple-target" href="/archives/project-laser/" target="_blank" rel="noopener noreferrer">
+            Open archive
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <div class="preview">
+          <img src="/public/project-laser-ss.webp" alt="Project Laser game preview" loading="lazy">
+        </div>
+      </article>
+
+      <br>
+      
+      <article class="archive-card">
+        <div class="card-content">
+          <span class="tag"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>Game archive</span>
+          <h3>Starrpark.biz</h3>
+          <p class="card-description">Explore the Starrpark.biz archive and revisit a snapshot from Brawl Stars history.</p>
+          <a class="archive-link ripple-target" href="/archives/starrpark.biz/" target="_blank" rel="noopener noreferrer">
+            Open archive
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <div class="preview">
+          <img src="/public/starrpark.biz-web.png" alt="Starrpark.biz archive banner" loading="lazy">
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="material-symbols-rounded footer-icon" aria-hidden="true">info</span>
+      <p>This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/fan-content-policy" target="_blank" rel="noopener noreferrer">Supercell’s Fan Content Policy</a>.</p>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-credit">
+        <span>Made with</span>
+        <span class="footer-heart" role="img" aria-label="love">❤️</span>
+        <span>by</span>
+        <a href="https://github.com/blazeinferno64/" target="_blank" rel="noopener noreferrer">BlazeInferno64</a>
+      </p>
+      <a class="copyright-link" href="https://github.com/blazeinferno64/" target="_blank" rel="noopener noreferrer">2026 Brawl Archives. <br>All rights reserved.</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch((error) => {
+          console.error("Service worker registration failed.", error);
+        });
+      }
+
+      const pageLoader = document.getElementById("page-loader");
+      const minimumDisplayTime = 700;
+      const loaderStartTime = performance.now();
+
+      function dismissPageLoader() {
+        const remainingTime = Math.max(0, minimumDisplayTime - (performance.now() - loaderStartTime));
+        window.setTimeout(() => {
+          pageLoader.classList.add("is-hidden");
+          pageLoader.setAttribute("aria-hidden", "true");
+          pageLoader.inert = true;
+          document.body.classList.remove("is-loading");
+          window.setTimeout(() => pageLoader.remove(), 400);
+        }, remainingTime);
+      }
+
+      if (document.readyState === "complete") {
+        dismissPageLoader();
+      } else {
+        window.addEventListener("load", dismissPageLoader, { once: true });
+      }
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const backgroundMusic = document.getElementById("background-music");
+      const audioToggle = document.querySelector(".audio-toggle");
+      const audioIcon = audioToggle.querySelector(".material-symbols-rounded");
+      let audioUnavailable = false;
+
+      backgroundMusic.volume = 0.2;
+
+      function updateAudioToggle() {
+        const audible = !backgroundMusic.paused && !backgroundMusic.muted;
+        const nextIcon = audible ? "volume_up" : "volume_off";
+        const iconChanged = audioIcon.textContent !== nextIcon;
+        audioIcon.textContent = nextIcon;
+        audioToggle.setAttribute("aria-pressed", String(audible));
+        audioToggle.setAttribute(
+          "aria-label",
+          audioUnavailable ? "Background music unavailable" : audible ? "Mute background music" : backgroundMusic.paused ? "Play background music" : "Unmute background music"
+        );
+        audioToggle.title = audioToggle.getAttribute("aria-label");
+
+        if (iconChanged && !reduced.matches) {
+          audioToggle.classList.remove("is-changing");
+          void audioToggle.offsetWidth;
+          audioToggle.classList.add("is-changing");
+        }
+      }
+
+      function reportAudioFailure(error) {
+        if (audioUnavailable) return;
+        audioUnavailable = true;
+        audioToggle.disabled = true;
+        updateAudioToggle();
+        console.error("Background music could not be played.", error);
+      }
+
+      function setAllAudioMuted(muted) {
+        document.querySelectorAll("audio").forEach((audio) => {
+          audio.muted = muted;
+        });
+      }
+
+      function startBackgroundMusic() {
+        setAllAudioMuted(false);
+        backgroundMusic.play().then(updateAudioToggle).catch((error) => {
+          if (error.name === "NotAllowedError") {
+            updateAudioToggle();
+            return;
+          }
+
+          setAllAudioMuted(true);
+          updateAudioToggle();
+          reportAudioFailure(error);
+        });
+      }
+
+      backgroundMusic.addEventListener("play", updateAudioToggle);
+      backgroundMusic.addEventListener("pause", updateAudioToggle);
+      backgroundMusic.addEventListener("volumechange", updateAudioToggle);
+      backgroundMusic.addEventListener("error", () => reportAudioFailure(backgroundMusic.error));
+
+      audioToggle.addEventListener("click", () => {
+        if (audioUnavailable) return;
+        if (backgroundMusic.paused) {
+          startBackgroundMusic();
+          return;
+        }
+
+        setAllAudioMuted(!backgroundMusic.muted);
+        updateAudioToggle();
+      });
+
+      if (document.readyState === "complete") {
+        startBackgroundMusic();
+      } else {
+        window.addEventListener("load", startBackgroundMusic, { once: true });
+      }
+
+      const installButton = document.getElementById("install-app");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      let deferredInstallPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        if (isStandalone) return;
+        deferredInstallPrompt = event;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        installButton.disabled = true;
+
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice.outcome === "accepted" || choice.outcome === "dismissed") {
+            installButton.hidden = true;
+          }
+        } catch (error) {
+          console.error("PWA installation prompt failed.", error);
+          installButton.hidden = true;
+        } finally {
+          installButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installButton.hidden = true;
+      });
+
+      const menuToggle = document.querySelector(".menu-toggle");
+      const menu = document.getElementById("external-menu");
+      const menuIcon = menuToggle.querySelector(".material-symbols-rounded");
+
+      function setMenuOpen(open) {
+        menu.classList.toggle("is-open", open);
+        menu.inert = !open;
+        menu.setAttribute("aria-hidden", String(!open));
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        menuIcon.textContent = open ? "close" : "menu";
+      }
+
+      menuToggle.addEventListener("click", () => {
+        setMenuOpen(!menu.classList.contains("is-open"));
+      });
+
+      document.addEventListener("pointerdown", (event) => {
+        if (menu.classList.contains("is-open") && !menu.contains(event.target) && !menuToggle.contains(event.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.classList.contains("is-open")) {
+          setMenuOpen(false);
+          menuToggle.focus();
+        }
+      });
+
+      menu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setMenuOpen(false));
+      });
+
+      const scrollMoreButton = document.getElementById("scroll-more");
+      const archivesSection = document.getElementById("archives-section");
+
+      function updateScrollMoreButton() {
+        const stickyHeaderBottom = document.querySelector(".topbar").getBoundingClientRect().bottom;
+        const archivesReached = archivesSection.getBoundingClientRect().top <= stickyHeaderBottom + 24;
+
+        scrollMoreButton.classList.toggle("is-hidden", archivesReached);
+        scrollMoreButton.setAttribute("aria-hidden", String(archivesReached));
+        scrollMoreButton.inert = archivesReached;
+      }
+
+      scrollMoreButton.addEventListener("click", () => {
+        archivesSection.scrollIntoView({
+          behavior: reduced.matches ? "auto" : "smooth",
+          block: "start"
+        });
+      });
+
+      window.addEventListener("scroll", updateScrollMoreButton, { passive: true });
+      window.addEventListener("resize", updateScrollMoreButton);
+
+      document.querySelectorAll(".ripple-target").forEach((target) => {
+        const active = new Set();
+
+        function press(x, y) {
+          const box = target.getBoundingClientRect();
+          const left = x - box.left;
+          const top = y - box.top;
+          // Radius reaches the farthest corner, so the whole button is covered
+          const radius = Math.hypot(Math.max(left, box.width - left), Math.max(top, box.height - top));
+          const ripple = document.createElement("span");
+          ripple.className = "md-ripple";
+          ripple.setAttribute("aria-hidden", "true");
+          Object.assign(ripple.style, {
+            width: `${radius * 2}px`,
+            height: `${radius * 2}px`,
+            left: `${left - radius}px`,
+            top: `${top - radius}px`
+          });
+          target.appendChild(ripple);
+          ripple.getBoundingClientRect(); // commit the start state
+          ripple.style.transform = "scale(1)";
+          active.add({ ripple, start: performance.now() });
+        }
+
+        function release() {
+          active.forEach(({ ripple, start }) => {
+            // Let quick taps finish expanding before fading
+            const wait = reduced.matches ? 0 : Math.max(0, 300 - (performance.now() - start));
+            setTimeout(() => {
+              ripple.style.opacity = "0";
+              setTimeout(() => ripple.remove(), 320);
+            }, wait);
+          });
+          active.clear();
+        }
+
+        // Pointer events cover mouse, touch and pen without firing twice
+        target.addEventListener("pointerdown", (event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          press(event.clientX, event.clientY);
+        });
+        ["pointerup", "pointercancel", "pointerleave", "dragstart", "blur"].forEach((type) =>
+          target.addEventListener(type, release)
+        );
+
+        // Keyboard activation ripples from the centre
+        target.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" || event.repeat) return;
+          const box = target.getBoundingClientRect();
+          press(box.left + box.width / 2, box.top + box.height / 2);
+          release();
+        });
+
+        // Clear leftovers when returning with the Back button
+        window.addEventListener("pageshow", () => {
+          active.clear();
+          target.querySelectorAll(".md-ripple").forEach((ripple) => ripple.remove());
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

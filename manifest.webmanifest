@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Brawl Archives",
+  "short_name": "Brawl Archives",
+  "description": "A free and open-source Brawl Stars archive.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0a0f",
+  "theme_color": "#0b0a0f",
+  "icons": [
+    {
+      "src": "/public/archive-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/public/archive.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
